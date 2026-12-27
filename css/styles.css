@@ -1058,3 +1058,10 @@ body.light .theme-knob { transform: translateX(28px); }
 @media (max-width: 420px) {
   .nav-logo span { display: none; }
 }
+
+/* Sin arrastre lateral: el resplandor de la foto no ensancha la página */
+html, body { overflow-x: hidden; overflow-x: clip; }
+#hero { overflow-x: clip; }
+.ext { width: 0.8em; height: 0.8em; margin-left: 2px; vertical-align: -0.02em; }
+
+.build-line { margin: 56px auto 0; max-width: 720px; text-align: center; font-size: clamp(26px, 4.4vw, 42px); font-weight: 700; line-height: 1.25; letter-spacing: -0.02em; color: var(--text); }

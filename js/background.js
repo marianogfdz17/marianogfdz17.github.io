@@ -42,7 +42,16 @@
     'varying vec4 vColor;',
     'void main() {',
     '  vec2 p; float alpha; float red = 0.0;',
-    '  if (uOrbit > 1.5) {',
+    '  if (uOrbit > 2.5) {',  // la frase: a.xy = lugar del punto en el texto · a.zw = de dónde sale
+    '    float ph = fract(a.z * 37.7 + a.w * 91.3);',
+    '    float t = smoothstep(0.0, 1.0, clamp(uMorph * 2.3 - ph * 0.7, 0.0, 1.0));',
+    '    vec2 goal = uShape + a.xy;',
+    '    p = mix(a.zw * uView, goal, t);',
+    '    p += vec2(cos(ph * 40.0 + t * 5.0), sin(ph * 40.0 + t * 5.0)) * sin(t * 3.14159) * (20.0 + 70.0 * fract(ph * 7.0));',
+    '    vec2 off = p - uMouse; float md = length(off);',
+    '    if (md < uRadius && md > 1.0) { float f = 1.0 - md / uRadius; p += off / md * f * f * uShapePush; }',
+    '    alpha = smoothstep(0.0, 0.3, uMorph) * (0.55 + 0.45 * ph) * uBoost;',
+    '  } else if (uOrbit > 1.5) {',
         '    float ph = fract(a.x * 37.7 + a.y * 91.3);',
         '    float t = smoothstep(0.0, 1.0, clamp(uMorph * 1.5 - ph * 0.5, 0.0, 1.0));',
         '    float k = smoothstep(0.0, 1.0, clamp(uMix * 1.6 - ph * 0.6, 0.0, 1.0));',
@@ -243,6 +252,53 @@
     gl.disableVertexAttribArray(loc.c);
   }
 
+  /* ── Frase que se arma con puntos (debajo de "Cómo los construyo") ── */
+  var line = document.getElementById('build-line');
+  var textBuf, nText = 0, textKey = '', build = 0;
+
+  function spawnText() {
+    var box = line.getBoundingClientRect(), style = getComputedStyle(line);
+    var cv = document.createElement('canvas'), x = cv.getContext('2d');
+    cv.width = Math.ceil(box.width); cv.height = Math.ceil(box.height);
+    x.font = style.fontWeight + ' ' + style.fontSize + ' ' + style.fontFamily;
+    if ('letterSpacing' in x) x.letterSpacing = style.letterSpacing;
+    x.textBaseline = 'middle';
+    var node = line.firstChild, words = /\S+/g, m, range = document.createRange();
+    while ((m = words.exec(node.textContent))) { // cada palabra donde la puso el navegador
+      range.setStart(node, m.index); range.setEnd(node, m.index + m[0].length);
+      var r = range.getBoundingClientRect();
+      x.fillText(m[0], r.left - box.left, r.top - box.top + r.height / 2);
+    }
+    var px = x.getImageData(0, 0, cv.width, cv.height).data, spots = [], i, k;
+    for (i = 0; i < cv.width * cv.height; i++) if (px[i * 4 + 3] > 128) spots.push(i);
+    nText = Math.min(spots.length, W < 860 ? 2200 : 4000);
+    var data = [];
+    for (i = 0; i < nText; i++) {
+      k = i + Math.floor(Math.random() * (spots.length - i));
+      var s = spots[k]; spots[k] = spots[i];
+      data.push(s % cv.width + Math.random() - 0.5, Math.floor(s / cv.width) + Math.random() - 0.5,
+        Math.random(), Math.random(), 1.2 + Math.random() * 0.7, Math.random() < 0.6 ? 0 : 3);
+    }
+    upload(textBuf, data);
+  }
+
+  function drawText(dt) {
+    var box = line.getBoundingClientRect();
+    var visible = box.top < H * 0.92 && box.bottom > 64;
+    build = visible ? Math.min(1, build + dt / 200) : 0; // unos 3 segundos; se vuelve a armar al regresar
+    var solid = Math.max(0, Math.min(1, (build - 0.84) / 0.16));
+    line.style.opacity = solid; // al final aparecen las letras y los puntos se apagan
+    if (!build) return;
+    var key = line.textContent + '|' + Math.round(box.width);
+    if (key !== textKey) { textKey = key; spawnText(); }
+    gl.uniform1f(U.uOrbit, 3);
+    gl.uniform1f(U.uMorph, build);
+    gl.uniform1f(U.uBoost, 1 - solid * 0.8);
+    gl.uniform2f(U.uShape, box.left, box.top);
+    gl.uniform1f(U.uShapePush, FIELD.shapePush);
+    draw(textBuf, nText);
+  }
+
   function pickColor() { var p = Math.random(); return p < 0.5 ? 0 : p < 0.72 ? 1 : p < 0.84 ? 2 : 3; }
 
   function init() {
@@ -260,6 +316,7 @@
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     orbitBuf = gl.createBuffer(); dustBuf = gl.createBuffer();
     shapeBuf = gl.createBuffer();
+    textBuf = gl.createBuffer(); textKey = '';
     spawn();
   }
 
@@ -340,14 +397,17 @@
     if (fly < 0.995) { gl.uniform1f(U.uOrbit, 1); draw(orbitBuf, nOrbit); }
     gl.uniform1f(U.uOrbit, 0); draw(dustBuf, nDust);
     gl.uniform1f(U.uOrbit, 2); drawShapes(dt);
+    drawText(dt);
     requestAnimationFrame(loop);
   }
 
   resize();
   init();
+  if (document.fonts) document.fonts.ready.then(function () { textKey = ''; });
   window.addEventListener('resize', function () {
     var oldW = W;
     resize();
+    textKey = '';
     if (W !== oldW) spawn(); // en celular la altura cambia al hacer scroll
   });
   window.addEventListener('pointermove', function (e) { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
