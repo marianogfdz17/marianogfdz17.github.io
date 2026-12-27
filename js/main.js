@@ -1,11 +1,8 @@
 /* THEME */
 const themeBtn = document.getElementById('theme-btn');
-const iconMoon = document.getElementById('icon-moon');
-const iconSun = document.getElementById('icon-sun');
 function applyTheme(light) {
   document.body.classList.toggle('light', light);
-  iconMoon.style.display = light ? 'none' : '';
-  iconSun.style.display = light ? '' : 'none';
+  themeBtn.setAttribute('aria-checked', light);
 }
 applyTheme(localStorage.getItem('mg-theme') === 'light');
 themeBtn.addEventListener('click', () => {
@@ -16,6 +13,8 @@ themeBtn.addEventListener('click', () => {
 
 /* LANGUAGE TOGGLE */
 const langBtn = document.getElementById('lang-btn');
+const langMenu = document.querySelector('.lang-menu');
+const langOptions = langMenu.querySelectorAll('[data-lang]');
 const i18n = document.querySelectorAll('[data-es]');
 i18n.forEach(el => { el.dataset.en = el.innerHTML; });
 let currentLang = localStorage.getItem('mg-lang') === 'es' ? 'es' : 'en';
@@ -25,7 +24,9 @@ const titleText = el => currentLang === 'es' ? el.dataset.textEs : el.dataset.te
 function applyLang(lang) {
   currentLang = lang;
   document.documentElement.lang = lang;
-  langBtn.textContent = lang === 'en' ? 'ESP' : 'ENG';
+  document.getElementById('lang-code').textContent = lang === 'en' ? 'US' : 'MX';
+  document.getElementById('lang-current').textContent = lang === 'en' ? 'English' : 'Español';
+  langOptions.forEach(o => o.setAttribute('aria-checked', o.dataset.lang === lang));
   localStorage.setItem('mg-lang', lang);
   i18n.forEach(el => { el.innerHTML = lang === 'es' ? el.dataset.es : el.dataset.en; });
   document.querySelectorAll('h2.typewriter').forEach(el => {
@@ -37,7 +38,14 @@ function applyLang(lang) {
 }
 
 applyLang(currentLang);
-langBtn.addEventListener('click', () => applyLang(currentLang === 'en' ? 'es' : 'en'));
+function openLangMenu(open) {
+  langMenu.classList.toggle('open', open);
+  langBtn.setAttribute('aria-expanded', open);
+}
+langBtn.addEventListener('click', () => openLangMenu(!langMenu.classList.contains('open')));
+langOptions.forEach(o => o.addEventListener('click', () => { applyLang(o.dataset.lang); openLangMenu(false); }));
+document.addEventListener('click', e => { if (!langMenu.contains(e.target)) openLangMenu(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') openLangMenu(false); });
 
 /* PROGRESS */
 const bar = document.getElementById('progress-bar');
