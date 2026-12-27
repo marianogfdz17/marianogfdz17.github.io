@@ -955,6 +955,10 @@
     .tl-bullets li.tl-milestone { margin: 10px 0; padding: 18px 20px; background: rgba(77, 143, 255, 0.07); border: 1px solid rgba(77, 143, 255, 0.22); border-radius: 14px; }
     .ms-tag { display: table; margin-bottom: 8px; padding: 4px 12px; border-radius: 20px; background: rgba(77, 143, 255, 0.14); color: var(--accent); font-size: 12px; font-weight: 700; }
     .tl-bullets li.tl-milestone::before { content: none; }
+    .edu-logo { height: 96px; display: flex; align-items: center; justify-content: center; padding: 12px; margin-bottom: 20px; background: #fff; border: 1px solid var(--border); border-radius: 10px; }
+    .edu-logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    #education .edu-grid { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+    #education .edu-flag { width: 18px; height: 18px; }
   </style>
 </head>
 
@@ -1184,12 +1188,14 @@
 
         <div class="edu-grid">
           <div class="edu-card">
+            <div class="edu-logo"><img src="logo-ipade.png" alt="IPADE Business School" loading="lazy"></div>
             <div class="edu-year" data-es="Inicia 2027">Starts 2027</div>
             <div class="edu-school-row"><div class="edu-flag flag-mx"></div><div class="edu-school">IPADE Business School</div></div>
             <div class="edu-degree">IDE Business Program<br>(Introduction to Business Management)</div>
             <div class="edu-badge" data-es="Admitido">Admitted</div>
           </div>
           <div class="edu-card">
+            <div class="edu-logo"><img src="logo-tec.png" alt="Tecnológico de Monterrey" loading="lazy"></div>
             <div class="edu-year">2020 — 2024</div>
             <div class="edu-school-row">
               <div class="edu-flag flag-mx"></div>
@@ -1199,6 +1205,7 @@
             <div class="edu-badge" data-es="Promedio 93.21 / 100">GPA 93.21 / 100</div>
           </div>
           <div class="edu-card">
+            <div class="edu-logo"><img src="logo-ipag.png" alt="IPAG Business School" loading="lazy"></div>
             <div class="edu-year">2023 &nbsp;<span class="tl-subdate" data-en="Aug – Dec" data-es="Ago – Dic">Aug –
                 Dec</span></div>
             <div class="edu-school-row">
